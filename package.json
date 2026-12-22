@@ -1,0 +1,9 @@
+{
+  "name": "cxf-roundtrip-simulation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simulates control sequences before and after a CDL to CXF to CDL round trip",
+  "main": "simulate.js",
+  "scripts": { "simulate": "node simulate.js" },
+  "engines": { "node": ">=24" }
+}
