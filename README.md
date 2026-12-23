@@ -7,17 +7,28 @@ sequences of ASHRAE Guideline 36 in the
 with the export and the translator of
 [modelica-json](https://github.com/lbl-srg/modelica-json).
 
-modelica-json itself checks that the round trip gives the same files, byte
-for byte. That check relies on the source text that its export stores in the
-CXF. The simulation leaves this text out, so it tests what is translated from
-the ASHRAE 231 data, as for the CXF of another tool.
+modelica-json itself checks that the round trip of formatted CDL gives the
+same files, byte for byte. The simulation adds an independent check: a
+Modelica compiler accepts the translated sequences, and they compute the same
+as the original library.
+
+The CXF has no copy of the CDL source. It does have the `LBL:` properties that
+modelica-json adds to the ASHRAE 231 data, and the translator uses them. So
+this doesn't test the CXF of another tool, which has no such properties.
 
 ## Setup
 
 - Node 24 and Docker.
 - A checkout of modelica-json that has the translator from CXF to CDL
-  (`lib/cxfToModelica.js`, lbl-srg/modelica-json#356), with `npm install` run
-  in it, in `../modelica-json` or in the directory of `MODELICA_JSON`.
+  (`lib/cxfToModelica.js`), with `npm install` run in it, in
+  `../modelica-json` or in the directory of `MODELICA_JSON`. The translator is
+  in [lbl-srg/modelica-json#356](https://github.com/lbl-srg/modelica-json/pull/356):
+
+```bash
+git clone --branch cxf2cdl_roundtrip https://github.com/lazlop/modelica-json ../modelica-json
+(cd ../modelica-json && npm install)
+```
+
 - The Buildings Library v12.1.0 and the Modelica Standard Library v4.0.0 on
   `MODELICAPATH`:
 
@@ -33,10 +44,10 @@ export MODELICAPATH="$PWD/modelica-buildings:$PWD/ModelicaStandardLibrary"
 default `Buildings.Controls.OBC.ASHRAE.G36`) still compute the same. It
 
 1. exports each class of the package to CXF with `app.js`, one file at a
-   time, and translates the CXF back with `lib/cxfToModelica.js`, without the source layout (`LBL:sourceLayout`). It passes
-   `CXF-Core.jsonld` and the CXF of the other sequences as
-   the `library`, from which the translator takes the types of parameters that
-   a sequence sets in its components;
+   time, and translates the CXF back with `lib/cxfToModelica.js`. It passes
+   `CXF-Core.jsonld` and the CXF of the other sequences as the `library`, from
+   which the translator takes the types of parameters that a sequence sets in
+   its components;
 2. writes the translated blocks into a package `RoundTrip` that mirrors the
    library, so `Buildings.Controls.OBC.ASHRAE.G36.X` becomes
    `RoundTrip.Controls.OBC.ASHRAE.G36.X`. Relative class names, which CXF
@@ -89,10 +100,13 @@ Each validation model gets one of these results:
 
 - `same`: every variable is within the tolerance.
 - `differs`: a variable differs, or exists in only one of the results.
-- `roundtrip-fails`: the round trip does not parse, build or simulate. A
+- `roundtrip-fails`: a sequence can't be exported or translated, or the round
+  trip does not parse, build or simulate. A
   sequence that omc can't parse is found before simulating, since one such
   file would keep omc from loading all of `RoundTrip`.
 - `original-fails`: the original does not simulate, so nothing is compared.
+
+The exit code is 1 if a model has the result `differs` or `roundtrip-fails`.
 
 The comparison skips variables whose name starts with `$`, such as
 `$whenCondition12`. OpenModelica makes them, and numbers them in the order
@@ -109,3 +123,11 @@ G36 of Buildings 12.1.0, OpenModelica 1.27.1:
 | 2026-11-23 | `--deep` | 119 of 119 models the same, 45,621 variables: 115 models identical, the other 4 within 6e-11 |
 | 2026-11-23 | planted bug: every non-integer value 1% off | found in 80 of 119 models. The other 39 override or don't use the values |
 | 2026-12-14 | default | 115 of 119 models the same. The other 4 were not simulated: the export now rejects 3 sequences of `AHUs.SingleZone.VAV` that connect input connectors together (CDL 7.10), fixed in lbl-srg/modelica-buildings#4947 |
+| 2026-12-23 | default, modelica-json `bb648e22` | 115 of 119 models the same, 42,129 variables, all identical. The same 4 models were not simulated |
+| 2026-12-23 | `--deep`, modelica-json `bb648e22` | As the default run |
+
+The runs until 2026-12-14 used earlier versions of the export and the translator.
+
+## License
+
+The modified 3-clause BSD license of modelica-json, see [LICENSE.md](LICENSE.md).
