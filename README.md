@@ -130,4 +130,4 @@ The runs until 2026-12-14 used earlier versions of the export and the translator
 
 ## License
 
-The modified 3-clause BSD license of modelica-json, see [LICENSE.md](LICENSE.md).
+BSD 3-Clause, see [LICENSE.md](LICENSE.md).
