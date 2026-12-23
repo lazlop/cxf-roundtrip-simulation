@@ -119,9 +119,6 @@ G36 of Buildings 12.1.0, OpenModelica 1.27.1:
 
 | Date | Run | Result |
 |---|---|---|
-| 2026-11-23 | default | 119 of 119 models the same, 45,621 variables: 113 models identical, the other 6 within 6e-11 (the solver) |
-| 2026-11-23 | `--deep` | 119 of 119 models the same, 45,621 variables: 115 models identical, the other 4 within 6e-11 |
-| 2026-11-23 | planted bug: every non-integer value 1% off | found in 80 of 119 models. The other 39 override or don't use the values |
 | 2026-12-14 | default | 115 of 119 models the same. The other 4 were not simulated: the export now rejects 3 sequences of `AHUs.SingleZone.VAV` that connect input connectors together (CDL 7.10), fixed in lbl-srg/modelica-buildings#4947 |
 | 2026-12-23 | default, modelica-json `bb648e22` | 115 of 119 models the same, 42,129 variables, all identical. The same 4 models were not simulated |
 | 2026-12-23 | `--deep`, modelica-json `bb648e22` | As the default run |
